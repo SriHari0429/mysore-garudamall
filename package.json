@@ -14,11 +14,14 @@
     "@mui/icons-material": "^7.3.2",
     "@mui/material": "^7.3.2",
     "@netlify/plugin-nextjs": "^5.13.0",
-    "framer-motion": "^12.23.12",
+    "@next/font": "^14.2.15",
+    "aos": "^2.3.4",
+    "framer-motion": "^12.23.18",
     "next": "15.4.2",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-slick": "^0.31.0",
+    "react-swipeable": "^7.0.2",
     "slick-carousel": "^1.8.1"
   },
   "devDependencies": {

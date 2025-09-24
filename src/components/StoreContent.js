@@ -1,53 +1,14 @@
 import { Box, Typography, Card, CardMedia, Button } from "@mui/material";
+import { useState, useEffect, useRef } from "react";
 
-// Example store data (replace with API if needed)
-const stores = [
-  {
-    id: 1,
-    name: "Zara",
-    category: "Fashion",
-    floor: "1st Floor",
-    image: "/shop/zara1.jpg",
-    title: "STYLE FOR EVERY SEASON",
-    subtitle: "Discover the latest trends and timeless essentials with Zara.",
-    buttonText: "Shop Now",
-    timings: "10 AM - 10 PM",
-    parking: "P2, Fashion Parking",
-    offers: ["/offers/zara-offer1.jpg", "/offers/zara-offer2.jpg"],
-  },
-  {
-    id: 2,
-    name: "H&M",
-    category: "Fashion",
-    floor: "2nd Floor",
-    image: "/shop/h&m1.jpg",
-    title: "FASHION THAT FITS YOUR LIFE",
-    subtitle: "From casual wear to party outfits, find your perfect style at H&M.",
-    buttonText: "Explore Collection",
-    timings: "10 AM - 11 PM",
-    parking: "P5, Lifestyle Parking",
-    offers: ["/offers/hm-offer1.jpg", "/offers/hm-offer2.jpg"],
-  },
-  {
-    id: 3,
-    name: "Apple Store",
-    category: "Electronics",
-    floor: "Ground Floor",
-    image: "/shop/apple1.jpg",
-    title: "INNOVATION AT YOUR FINGERTIPS",
-    subtitle: "Experience the latest Apple products and unmatched service.",
-    buttonText: "Visit Store",
-    timings: "10 AM - 9 PM",
-    parking: "P1, Tech Parking",
-    offers: ["/offers/apple-offer1.jpg", "/offers/apple-offer2.jpg"],
-  },
-];
+// Utility: normalize names for URL matching
+export const normalizeName = (name) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-");
 
-export default function StoreContent({ storeName }) {
-  const store = stores.find(
-    (s) => s.name.toLowerCase() === storeName.toLowerCase()
-  );
-
+export default function StoreContent({ store }) {
   if (!store)
     return (
       <Typography variant="h4" sx={{ p: 5 }}>
@@ -55,10 +16,48 @@ export default function StoreContent({ storeName }) {
       </Typography>
     );
 
+  // Sample offers
+  const storeOffers = {
+    map: "/shop/mall-map.jpg",
+    name: "Zara",
+    floor: "Level 2",
+    parking: "Near South Wing Parking",
+    offers: [
+      { type: "image", src: "/shop/offers/offer1.jpg", name: "Offer 1" },
+      { type: "image", src: "/shop/offers/offer2.jpg", name: "Offer 2" },
+      { type: "image", src: "/shop/offers/offer3.jpg", name: "Offer 3" },
+      { type: "video", src: "/shop/offers/offer4.mp4", name: "Video Offer" },
+      { type: "image", src: "/shop/offers/offer5.jpg", name: "Offer 5" },
+    ],
+  };
+
+  // -------------------- OFFER CAROUSEL --------------------
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const videoRef = useRef(null);
+
+  const currentOffer = storeOffers.offers[currentIndex];
+
+  // Cycle images every 3 seconds
+  useEffect(() => {
+    if (currentOffer.type === "image") {
+      const interval = setInterval(() => {
+        setCurrentIndex((prev) => (prev + 1) % storeOffers.offers.length);
+      }, 3000);
+      return () => clearInterval(interval);
+    }
+  }, [currentOffer, storeOffers.offers.length]);
+
+  // Move to next offer after video ends
+  const handleVideoEnded = () => {
+    setCurrentIndex((prev) => (prev + 1) % storeOffers.offers.length);
+  };
+
+  // -------------------- JSX --------------------
   return (
     <Box>
       {/* ===== Hero / Landing Section ===== */}
       <Box
+        id="top"
         sx={{
           position: "relative",
           height: "100vh",
@@ -87,12 +86,6 @@ export default function StoreContent({ storeName }) {
             textAlign: "center",
           }}
         >
-          <Typography
-            variant="overline"
-            sx={{ fontSize: { xs: 14, md: 18 }, letterSpacing: 2 }}
-          >
-            
-          </Typography>
           <Typography
             variant="h1"
             fontWeight="bold"
@@ -158,78 +151,248 @@ export default function StoreContent({ storeName }) {
       </Box>
 
       {/* ===== Store Offers Section ===== */}
-      <Box sx={{ width: "100%", height: "80vh", mt: 6 }}>
-        <Typography
-          variant="h4"
-          fontWeight="bold"
-          gutterBottom
-          textAlign="center"
-          sx={{ mb: 4 }}
-        >
-          Store Location & Offers
-        </Typography>
+      <Box sx={{ width: "100%", height: "80vh", mt: 6, px: { xs: 0, md: 0 } }}>
+  <Box sx={{ textAlign: "center", mb: 4 }}>
+  {/* Desktop View */}
+  <Box
+    sx={{
+      display: { xs: "none", md: "flex" },
+      alignItems: "center",
+      justifyContent: "center",
+      width: "100%",
+    }}
+  >
+    {/* Left line */}
+    <Box
+      sx={{
+        flexGrow: 1,
+        height: "2px",
+        bgcolor: "black",
+        maxWidth: "450px",
+        mx: 2,
+      }}
+    />
+    {/* Text */}
+    <Typography variant="h4" fontWeight="bold" sx={{ whiteSpace: "nowrap" }}>
+      Store Location & Offers
+    </Typography>
+    {/* Right line */}
+    <Box
+      sx={{
+        flexGrow: 1,
+        height: "2px",
+        bgcolor: "black",
+        maxWidth: "450px",
+        mx: 2,
+      }}
+    />
+  </Box>
 
-        <Box
-          sx={{
-            display: "flex",
-            gap: 3,
-            height: "calc(80vh - 70px)",
-            flexDirection: { xs: "column", md: "row" },
-          }}
-        >
-          {/* Left Large Map/Image */}
-          <Card sx={{ flex: "0 0 65%", boxShadow: 3 }}>
-            <CardMedia
-              component="img"
-              image="/path/to/store-map.jpg"
-              alt="Store Map"
-              sx={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 1 }}
-            />
-            <Box sx={{ p: 2 }}>
-              <Typography variant="body1" sx={{ mb: 1 }}>
-                <strong>Location:</strong> {store.name}
-              </Typography>
-              <Typography variant="body1" sx={{ mb: 1 }}>
-                <strong>Level:</strong> {store.floor}
-              </Typography>
-              <Typography variant="body1">
-                <strong>Parking:</strong> {store.parking}
-              </Typography>
-            </Box>
-          </Card>
+  {/* Mobile View */}
+  <Box sx={{ display: { xs: "block", md: "none" } }}>
+    {/* First line */}
+    <Typography variant="h5" fontWeight="bold" sx={{ mb: 1 }}>
+      Store Location &
+    </Typography>
 
-          {/* Right Offer Image */}
-          <Card sx={{ flex: "0 0 35%", boxShadow: 3 }}>
-            <CardMedia
-              component="img"
-              image={store.offers[0]}
-              alt="Offer"
-              sx={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 1 }}
-            />
-          </Card>
-        </Box>
-      </Box>
-{/* ===== Contact / Appointment Section ===== */}
-<Box
-  sx={{
-    mt: 6,
-    px: { xs: 2, md: 15 },
-    display: "flex",
-    flexDirection: { xs: "column", md: "row" },
-    alignItems: "center",
-    gap: 6,
+    {/* Second line with left/right lines */}
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      {/* Left line */}
+      <Box sx={{ flexGrow: 1, height: "2px", bgcolor: "black", maxWidth: "80px", mx: 1 }} />
+
+      <Typography variant="h5" fontWeight="bold" sx={{ whiteSpace: "nowrap", mx: 1 }}>
+        Offers
+      </Typography>
+
+      {/* Right line */}
+      <Box sx={{ flexGrow: 1, height: "2px", bgcolor: "black", maxWidth: "80px", mx: 1 }} />
+    </Box>
+  </Box>
+</Box>
+
+
+  <Box
+    sx={{
+      display: "flex",
+      gap: 3,
+      height: "calc(82vh - 70px)",
+      flexDirection: { xs: "column", md: "row" },
+      alignItems: "center",
+      justifyContent: "center",
+      px: { xs: 1, md: 2 }, // extra padding inside container
+    }}
+  >
+    {/* Left: Map */}
+    <Card
+      sx={{
+    flex: "0 0 auto",
+    width: { xs: "100%", md: 900 }, // ✅ narrower map card on desktop
+    height: { xs: 300, md: 540 },   // keep consistent height
+    boxShadow: 3,
+    display:{xs:"none", md:"block"},
+    borderRadius: 0,
+    overflow: "hidden",
+    position: "relative",
   }}
 >
-  {/* Left: Contact Info / Appointment */}
-  <Box sx={{ flex: 1, textAlign: { xs: "center", md: "left" } }}>
-    <Typography variant="overline" sx={{ letterSpacing: 2, mb: 1 }}>
-      {store.name.toUpperCase()}
-    </Typography>
-    <Typography variant="h4" fontWeight="bold" gutterBottom>
-      Book an Appointment
-    </Typography>
-    <Typography variant="body1" sx={{ mb: 3 }}>
-      Schedule a visit to {store.name}. Our team will provide you with the best service and guidance.
+  <CardMedia
+    component="img"
+    image={storeOffers.map}
+    alt={`${storeOffers.name} Map`}
+    sx={{
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+    }}
+  />
+
+      {/* Store Info Overlay */}
+<Box
+  sx={{
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    width: "100%",
+    bgcolor: "black",
+    color: "white",
+    py: 2,
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 6, // spacing between each piece of info
+    fontSize: { xs: 14, md: 16 }, // adjust text size
+    fontWeight: "bold",
+  }}
+>
+  <Typography>
+    {storeOffers.name}
+  </Typography>
+  <Typography>
+    Level: {storeOffers.floor}
+  </Typography>
+  <Typography>
+    Parking: {storeOffers.parking}
+  </Typography>
+</Box>
+
+    </Card>
+
+    {/* Right: Offer Carousel */}
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        flex: "0 0 auto",
+      }}
+    >
+      <Card
+        sx={{
+          flex: "0 0 auto",
+          width: { xs: "100%", md: "300px" },
+          aspectRatio: "9 / 16",
+          boxShadow: 3,
+          borderRadius: 0,
+          overflow: "hidden",
+          position: "relative",
+          transition: "all 0.5s ease",
+        }}
+      >
+        {currentOffer.type === "image" ? (
+          <CardMedia
+            component="img"
+            image={currentOffer.src}
+            alt={currentOffer.name}
+            sx={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+            }}
+          />
+        ) : (
+          <CardMedia
+            component="video"
+            ref={videoRef}
+            src={currentOffer.src}
+            autoPlay
+            muted
+            controls={false}
+            onEnded={() =>
+              setCurrentIndex((prev) => (prev + 1) % storeOffers.offers.length)
+            }
+            sx={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+            }}
+          />
+        )}
+      </Card>
+    </Box>
+  </Box>
+</Box>
+
+
+      {/* ===== Contact / Appointment Section ===== */}
+      <Box
+        sx={{
+          mt: { xs: 20, md: 10 },
+          px: { xs: 2, md: 15 },
+          display: "flex",
+          flexDirection: { xs: "column", md: "row" },
+          alignItems: "center",
+          gap: 6,
+        }}
+      >
+        {/* Left: Contact Info / Appointment */}
+        <Box sx={{ flex: 1, textAlign: { xs: "center", md: "left" } }}>
+  <Typography variant="overline" sx={{ letterSpacing: 2, mb: 1 }}>
+    {store.name.toUpperCase()}
+  </Typography>
+  <Typography variant="h4" fontWeight="bold" gutterBottom>
+    Book an Appointment
+  </Typography>
+  <Typography variant="body1" sx={{ mb: 3 }}>
+    Schedule a visit to {store.name}. Our team will provide you with the
+    best service and guidance.
+  </Typography>
+
+  {/* ===== Mobile Only: Call Now Button ===== */}
+  <Button
+    variant="outlined"
+    href={`tel:+91-98765-43210`}
+    sx={{
+      borderColor: "black",
+      color: "black",
+      px: 4,
+      py: 1.5,
+      fontWeight: "bold",
+      display: { xs: "inline-flex", md: "none" }, // Only show on mobile
+      "&:hover": {
+        backgroundColor: "black",
+        color: "white",
+      },
+    }}
+  >
+    Call Now
+  </Button>
+
+  {/* ===== Desktop: Number + Button Side by Side ===== */}
+  <Box
+    sx={{
+      display: { xs: "none", md: "flex" }, // Only show on md+
+      alignItems: "center",
+      gap: 2,
+    }}
+  >
+    <Typography variant="body1" fontWeight="bold">
+      +91-98765-43210
     </Typography>
     <Button
       variant="outlined"
@@ -241,37 +404,39 @@ export default function StoreContent({ storeName }) {
         py: 1.5,
         fontWeight: "bold",
         "&:hover": {
-          backgroundColor: "black",
+          backgroundColor: "lightgray",
           color: "white",
         },
       }}
     >
       Call Now
     </Button>
-    <Box sx={{ mt: 2 }}>
-      <Typography variant="body2">
-        Floor: {store.floor} <br />
-        Email: info@{store.name.toLowerCase()}.com
-      </Typography>
-    </Box>
   </Box>
 
-  {/* Right: Store Image */}
-  <Box sx={{ flex: 1, textAlign: "center" }}>
-    <Box
-      component="img"
-      src={store.image} // or a dedicated contact image
-      alt={store.name}
-      sx={{
-        width: "100%",
-        maxWidth: 500,
-        borderRadius: 2,
-        boxShadow: 3,
-      }}
-    />
+  <Box sx={{ mt: 2 }}>
+    <Typography variant="body2">
+      Floor: {store.floor} <br />
+      Email: info@{store.name.toLowerCase()}.com
+    </Typography>
   </Box>
 </Box>
 
+
+        {/* Right: Store Image */}
+        <Box sx={{ flex: 1, textAlign: "center" }}>
+          <Box
+            component="img"
+            src={store.image}
+            alt={store.name}
+            sx={{
+              width: "100%",
+              maxWidth: 500,
+              borderRadius: 0,
+              boxShadow: 3,
+            }}
+          />
+        </Box>
+      </Box>
     </Box>
   );
 }

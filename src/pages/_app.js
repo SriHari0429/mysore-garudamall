@@ -1,3 +1,4 @@
+// src/pages/_app.js
 import "@/styles/globals.css";
 import Layout from "@/components/layout/Layout";
 import "slick-carousel/slick/slick.css"; 
@@ -5,13 +6,8 @@ import "slick-carousel/slick/slick-theme.css";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { useEffect } from "react";
 import { useRouter } from "next/router";
+import { ImageProvider } from "@/context/ImageContext";  
 
-// Create a custom MUI theme with global font
-const theme = createTheme({
-  typography: {
-    fontFamily: "Poppins, sans-serif",
-  },
-});
 
 export default function MyApp({ Component, pageProps }) {
   const router = useRouter();
@@ -29,10 +25,11 @@ export default function MyApp({ Component, pageProps }) {
   }, [router.events]);
 
   return (
-    <ThemeProvider theme={theme}>
-      <Layout>
-        <Component {...pageProps} />
-      </Layout>
-    </ThemeProvider>
+    
+      <ImageProvider>   {/* 👈 wrap provider */}
+        <Layout>
+          <Component {...pageProps} />
+        </Layout>
+      </ImageProvider>
   );
 }

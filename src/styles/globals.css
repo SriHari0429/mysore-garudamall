@@ -1,6 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
-
-
+@import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,200..900;1,200..900&display=swap');
 
 html, body {
   margin: 0;
@@ -8,14 +6,19 @@ html, body {
   width: 100%;
   height: 100%;
   overflow-x: hidden;
-  font-family: 'Domine', serif;
+  font-family: 'Spectral', serif !important;
 }
+
 html {
   scroll-behavior: smooth;
 }
 
-
 a {
   text-decoration: none;
   color: inherit;
+}
+
+/* Force Spectral everywhere, override inline styles */
+* {
+  font-family: 'Crimson Pro', serif !important;
 }
